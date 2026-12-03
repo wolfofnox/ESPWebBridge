@@ -69,9 +69,25 @@ public abstract class ManagedService : IManagedService
         Options = new ReadOnlyObservableCollection<IServiceOption>(_options);
     }
 
-    protected void AddOption(IServiceOption option)
+    /// <summary>
+    /// Adds an option to the service's options ObservableCollection.
+    /// </summary>
+    /// <param name="option">
+    /// The option to add; an instance of a class implementing <see cref="IServiceOption"/>.
+    /// </param>
+    /// <param name="insertIndex">
+    /// The index at which to insert the option. Use -1 to append it to the end.
+    /// </param>
+    protected void AddOption(IServiceOption option, int insertIndex = -1)
     {
-        _options.Add(option);
+        if (insertIndex == -1)
+        {
+            _options.Add(option);
+        }
+        else
+        {
+            _options.Insert(insertIndex, option);
+        }
     }
 
     protected void RemoveOption(IServiceOption option)

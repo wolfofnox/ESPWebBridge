@@ -63,12 +63,11 @@ public sealed partial class ComboBoxOption(string label, IReadOnlyList<string> c
     public string Value => Choices[SelectionIndex];
 }
 
-public delegate void ButtonOnClickFunction();
-public sealed partial class ButtonOption(string label, ButtonOnClickFunction onClick, bool isQuickOption = false) : IServiceOption
+public sealed partial class ButtonOption(string label, Action onClick, bool isQuickOption = false) : IServiceOption
 {
     public string Label { get; } = label;
     public bool IsQuickOption { get; } = isQuickOption;
-    private ButtonOnClickFunction _onClick = onClick;
+    private Action _onClick = onClick;
 
     [RelayCommand]
     private void OnClick()

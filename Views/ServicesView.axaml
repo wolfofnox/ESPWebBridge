@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:options="using:ESPWebBridge.Services.Options"
+        xmlns:webPreview="using:ESPWebBridge.Services.WebPreview"
         xmlns:controls="using:ESPWebBridge.Controls"
         d:DataContext="{x:Static vm:DesignData.Services}"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -48,19 +49,46 @@
                     Content="{Binding Label}"
                     Command="{Binding ClickCommand}" />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type webPreview:RoutingOption}">
+            <Border BorderBrush="#41000000"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
+                    ColumnSpacing="5">
+                    <TextBlock Grid.Column="0"
+                            Margin="7"
+                            VerticalAlignment="Center"
+                            Text="{Binding Label}" />
+                    <ContentControl Grid.Column="1"
+                                    Content="{Binding PathRegex}"
+                                    HorizontalAlignment="Stretch" />
+                    <ContentControl Grid.Column="2"
+                                    Content="{Binding Method}" />
+                    <ContentControl Grid.Column="3"
+                                    Content="{Binding Destination}" />
+                    <ContentControl Grid.Column="4">
+                        <Button MinWidth="40" Height="30" Margin="3" FontSize="12"
+                        TextBlock.TextAlignment="Center"
+                        Command="{Binding DeleteButton.ClickCommand}">
+                        <Image Source="avares://ESPWebBridge/Assets/Icons/trash.png"/>
+                    </Button>
+                    </ContentControl>
+                </Grid>
+            </Border>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type options:OptionGroup}">
             <Border BorderBrush="#41000000" BorderThickness="1" CornerRadius="10">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Margin="7" VerticalAlignment="Center"
+                <Grid ColumnDefinitions="Auto *">
+                    <TextBlock Grid.Column="0" Margin="7" VerticalAlignment="Center"
                             FontSize="13" Text="{Binding Label}" />
-                    <ItemsControl ItemsSource="{Binding Options}">
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Options}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <controls:ShrinkToFitPanel Spacing="5"></controls:ShrinkToFitPanel>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
-                </StackPanel>
+                </Grid>
             </Border>
         </DataTemplate>
     </UserControl.DataTemplates>
@@ -126,13 +154,15 @@
                                     Padding="6">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock Grid.Column="0" Text="{Binding ErrorMessage}" TextWrapping="Wrap"/>
-                                    <Button Grid.Column="1" Content="X"
+                                    <Button Grid.Column="1"
                                             MinHeight="0" Height="20"
                                             Width="20"
                                             Padding="1"
                                             TextBlock.TextAlignment="Center"
                                             FontSize="12"
-                                            Command="{Binding DismissErrorCommand}"/>
+                                            Command="{Binding DismissErrorCommand}">
+                                            <Image Source="avares://ESPWebBridge/Assets/Icons/x.png"/>
+                                        </Button>
                                 </Grid>
                             </Border>
                         </Grid>

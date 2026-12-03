@@ -22,31 +22,38 @@ namespace ESPWebBridge.Services.WebPreview;
 
 public sealed class RoutingOption : OptionGroup
 {
-    public RoutingOption(IReadOnlyList<string> destination_ids, string defaultPathRegex = "", int defaultDestinationIdIndex = 0)
+    public RoutingOption(IReadOnlyList<string> destination_ids,
+                        Action onDelete,
+                        string defaultPathRegex = "",
+                        int defaultDestinationIdIndex = 0)
         : this(
             new TextOption("Path pattern", defaultValue: defaultPathRegex),
             new ComboBoxOption("Method", ["any", "GET", "POST"]),
             new ComboBoxOption("Destination", destination_ids, defaultSelectionIndex:defaultDestinationIdIndex),
-            new ToggleOption("Log Requests", defaultValue:true))
+            new ToggleOption("Log Requests", defaultValue:true),
+            new ButtonOption("Delete", onDelete))
     {}
 
     private RoutingOption(
         TextOption pathRegex, 
         ComboBoxOption method, 
         ComboBoxOption destination_id,
-        ToggleOption logRequests)
-        : base("Routing", [pathRegex, method, destination_id, logRequests])
+        ToggleOption logRequests,
+        ButtonOption deleteButton)
+        : base("Routing", [pathRegex, method, destination_id, logRequests, deleteButton])
     {
         PathRegex = pathRegex;
         Method = method;
         Destination = destination_id;
         LogRequests = logRequests;
+        DeleteButton = deleteButton;
     }
 
     public TextOption PathRegex { get; }
     public ComboBoxOption Method { get; }
     public ComboBoxOption Destination { get; }
     public ToggleOption LogRequests { get; }
+    public ButtonOption DeleteButton { get; }
 }
 
 public sealed class WebPreviewService : ManagedService
@@ -55,8 +62,9 @@ public sealed class WebPreviewService : ManagedService
 
     public TextOption EspAddress { get; } = new("ESP Address", true, "http://localhost:5084");
     public TextOption WebPageDir { get; } = new("WebPage Directory", true, "/home/viktorpotuznik/Documents/Coding/Projects/ESPWebBridge/Web");
-    public ObservableCollection<RoutingOption> RoutingOptions { get; } = [new(["esp", "vite"], "/api/{**catch-all}", 0), new(["esp", "vite"], "{**catch-all}", 1)];
+    public ObservableCollection<RoutingOption> RoutingOptions { get; } = [];
     public ButtonOption AddRoutingOptionButton { get; }
+    private int _routingOptionsLastOptionIndex;
 
     public WebPreviewService(int vitePort, int appPort)
     {
@@ -66,20 +74,29 @@ public sealed class WebPreviewService : ManagedService
 
         AddOption(EspAddress);
         AddOption(WebPageDir);
-
-        foreach (var option in RoutingOptions)
-            AddOption(option);
+        _routingOptionsLastOptionIndex = 1;
 
         RoutingOptions.CollectionChanged += (_, e) =>
         {
             if (e.NewItems != null)
                 foreach (IServiceOption option in e.NewItems)
-                    AddOption(option);
+                {
+                    AddOption(option, _routingOptionsLastOptionIndex+1);
+                    _routingOptionsLastOptionIndex++;
+                }
 
             if (e.OldItems != null)
                 foreach (IServiceOption option in e.OldItems)
+                {
                     RemoveOption(option);
+                    _routingOptionsLastOptionIndex--;
+                }
         };
+
+        // Add initial routing options
+        RoutingOptions.Add(CreateRoutingOption("/api/{**catch-all}", 0));
+        RoutingOptions.Add(CreateRoutingOption("{**catch-all}", 1));
+
         AddOption(AddRoutingOptionButton);
     }
     private WebApplication? _app;
@@ -117,7 +134,22 @@ public sealed class WebPreviewService : ManagedService
         }
     };
 
-    private void onAddRoutingOptionClick() {RoutingOptions.Add(new RoutingOption(["esp", "vite"]));}
+    private RoutingOption CreateRoutingOption(
+        string defaultPathRegex = "",
+        int defaultDestinationIdIndex = 0)
+    {
+        RoutingOption? option = null;
+
+        option = new RoutingOption(
+            ["esp", "vite"],
+            () => RoutingOptions.Remove(option!),
+            defaultPathRegex,
+            defaultDestinationIdIndex);
+
+        return option;
+    }    
+
+    private void onAddRoutingOptionClick() {RoutingOptions.Add(CreateRoutingOption());}
 
     protected override async Task StartCoreAsync(CancellationToken cancellationToken)
     {
