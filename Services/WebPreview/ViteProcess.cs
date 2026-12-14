@@ -110,8 +110,9 @@ internal sealed class ViteProcess
         return process ?? throw new InvalidOperationException($"Failed to start {fileName} {arguments}.");
     }
 
-    private static async Task KillProcessAsync(Process process)
+    private static async Task KillProcessAsync(Process? process)
     {
+        if (process == null) return;
         try
         {
             if (!process.HasExited)
@@ -273,7 +274,7 @@ internal sealed class ViteProcess
         }
     }
 
-    private async Task<Process> TakeViteAsync()
+    private async Task<Process?> TakeViteAsync()
     {
         await _resourceLock.WaitAsync();
         try
